@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music Videos</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Caveat&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#fbfaf8;--ink:#2f2d2c;--mute:#bdbab7;--line:#8d8a87;--text:#85827f}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--ink);font:12px/1.7 "DM Mono",ui-monospace,Menlo,monospace;letter-spacing:.09em;overflow:hidden}
+  h1{position:fixed;top:24px;left:0;right:0;text-align:center;font-size:11px;font-weight:400;letter-spacing:.3em;color:var(--mute);text-transform:uppercase}
+  .view{position:fixed;inset:0;transition:opacity .5s,visibility .5s;overflow:auto}
+  .view.off{opacity:0;visibility:hidden;pointer-events:none}
+  #stage{position:absolute;left:50%;top:48%;width:0;height:0}
+  #stage svg{position:absolute;overflow:visible;pointer-events:none}
+  #link{stroke:#c9c6c3;stroke-width:1;stroke-dasharray:3 6;opacity:0;transition:opacity .25s}
+  #dot{fill:var(--line);opacity:0;transition:opacity .25s}
+  .on #link,.on #dot{opacity:1}
+  button{font:inherit;letter-spacing:inherit;color:inherit;background:var(--bg);cursor:pointer}
+  .node,#back{border:1px solid var(--line);border-radius:2px;padding:3px 13px;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+  .node{position:absolute;transform:translate(-50%,-50%)}
+  .node::after{content:"";position:absolute;top:-3px;right:-3px;width:5px;height:5px;border-radius:50%;background:var(--ink);border:1px solid var(--ink)}
+  .node:hover,.node:focus-visible,#back:hover,#back:focus-visible{background:var(--ink);border-color:var(--ink);color:#fff;outline:none}
+  .node:hover::after,.node:focus-visible::after{background:var(--bg)}
+  #hub{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;border:1px solid #d5d2cf;border-radius:2px;padding:6px 22px;color:var(--mute);background:var(--bg)}
+  #hint{position:absolute;top:28px;transform:translateX(-50%);white-space:nowrap;font-size:10px;letter-spacing:.2em;color:#cecbc8}
+  #desc{position:absolute;top:215px;transform:translateX(-50%);width:min(440px,90vw);text-align:center;font-size:11px;color:var(--text);opacity:0;transition:opacity .25s}
+  .on #desc{opacity:1}
+  #sign{position:absolute;top:305px;transform:translateX(-50%) rotate(-18deg);white-space:nowrap;font:18px Caveat,cursive;color:var(--mute)}
+  #watch{display:flex;flex-direction:column;align-items:center;padding:32px 20px}
+  #watch>.inner{margin:auto;display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}
+  #player{aspect-ratio:16/9;width:min(900px,100%,calc(68vh * 16 / 9));background:#111;display:flex;align-items:center;justify-content:center;color:#999;text-align:center;box-shadow:0 2px 24px #0000000d}
+  #player.vertical{aspect-ratio:9/16;width:min(100%,calc(68vh * 9 / 16))}
+  #player iframe,#player video{width:100%;height:100%;border:0}
+  #player a{color:#fff;padding:20px}
+  h2{font-size:11px;font-weight:500;letter-spacing:.18em;color:var(--text);text-transform:uppercase;text-align:center}
+  #about{font-size:11px;color:var(--text);max-width:520px;text-align:center}
+  #back{padding:4px 18px;font-size:11px}
+  /* phones: stack the titles in a column */
+  @media (max-width:640px){
+    #stage{position:static;width:auto;height:auto;display:flex;flex-direction:column;align-items:center;gap:18px;padding:80px 20px 40px}
+    #stage svg,#desc,#hint{display:none}
+    #hub,.node,#sign{position:relative;left:auto!important;top:auto!important}
+    .node,#hub{transform:none}
+    #sign{transform:rotate(-12deg);margin-top:16px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<main class="view" id="home">
+  <h1 id="heading"></h1>
+  <div id="stage">
+    <svg width="1" height="1" aria-hidden="true"><line id="link"/><circle id="dot" r="2.5"/></svg>
+    <div id="hub">&#9906; explore videos</div>
+    <div id="hint">TAP A VIDEO</div>
+    <div id="desc" aria-live="polite"></div>
+    <div id="sign"></div>
+  </div>
+</main>
+
+<section class="view off" id="watch">
+  <div class="inner">
+    <div id="player"></div>
+    <h2 id="title"></h2>
+    <p id="about"></p>
+    <button id="back">Back to Home</button>
+  </div>
+</section>
+
+<script>
+/* ============ EDIT THIS PART ============
+   video: a YouTube link, a Vimeo link, or a file next to this page (e.g. "video1.mp4")
+   add vertical:true for a 9:16 video                                                 */
+const PAGE_TITLE = "Music Videos";
+const SIGNATURE  = "your name";
+const VIDEOS = [
+  {title:"Video One",   about:"Artist · your role · one line about the video.", video:""},
+  {title:"Video Two",   about:"Artist · your role · one line about the video.", video:""},
+  {title:"Video Three", about:"Artist · your role · one line about the video.", video:""},
+  {title:"Video Four",  about:"Artist · your role · one line about the video.", video:""},
+  {title:"Video Five",  about:"Artist · your role · one line about the video.", video:""},
+  {title:"Video Six",   about:"Artist · your role · one line about the video.", video:""},
+  {title:"Video Seven", about:"Artist · your role · one line about the video.", video:""},
+];
+/* ======================================== */
+
+const $ = id => document.getElementById(id);
+const stage = $("stage");
+document.title = $("heading").textContent = PAGE_TITLE;
+$("sign").textContent = SIGNATURE;
+
+const SEVEN = [[-83,-132],[83,-132],[277,13],[277,110],[0,167],[-277,110],[-277,13]];
+function spot(i, n){
+  if(n === 7) return SEVEN[i];
+  const a = -Math.PI/2 + 2*Math.PI*(i + .5)/n;
+  return [Math.round(280*Math.cos(a)), Math.round(155*Math.sin(a)) + 10];
+}
+
+VIDEOS.forEach((v, i) => {
+  const [x, y] = spot(i, VIDEOS.length);
+  const b = document.createElement("button");
+  b.className = "node";
+  b.textContent = v.title;
+  b.style.left = x + "px";
+  b.style.top = y + "px";
+  const show = () => {
+    for(const [k, val] of Object.entries({x1:0, y1:0, x2:x, y2:y})) $("link").setAttribute(k, val);
+    $("dot").setAttribute("cx", x/2);
+    $("dot").setAttribute("cy", y/2);
+    $("desc").textContent = v.about;
+    stage.classList.add("on");
+  };
+  const hide = () => stage.classList.remove("on");
+  b.onmouseenter = b.onfocus = show;
+  b.onmouseleave = b.onblur = hide;
+  b.onclick = () => location.hash = "v" + (i + 1);
+  stage.insertBefore(b, $("desc"));
+});
+
+function embed(v){
+  const url = v.video.trim();
+  if(!url) return document.createTextNode("Video coming soon");
+  const yt = url.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/);
+  const vm = url.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/(\w+))?/);
+  if(!yt && !vm){
+    const el = document.createElement("video");
+    Object.assign(el, {src:url, controls:true, autoplay:true, playsInline:true});
+    return el;
+  }
+  if(location.protocol === "file:"){   // embeds are blocked when the page is opened from your computer
+    const a = document.createElement("a");
+    Object.assign(a, {href:url, target:"_blank", rel:"noopener", textContent:"Watch video ↗"});
+    return a;
+  }
+  const f = document.createElement("iframe");
+  f.src = yt ? `https://www.youtube.com/embed/${yt[1]}?autoplay=1&rel=0`
+             : `https://player.vimeo.com/video/${vm[1]}?autoplay=1${vm[2] ? "&h=" + vm[2] : ""}`;
+  f.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media";
+  f.allowFullscreen = true;
+  f.referrerPolicy = "strict-origin-when-cross-origin";
+  f.title = v.title;
+  return f;
+}
+
+function route(){
+  const v = VIDEOS[Number(location.hash.slice(2)) - 1];
+  $("home").classList.toggle("off", !!v);
+  $("watch").classList.toggle("off", !v);
+  stage.classList.remove("on");
+  $("player").replaceChildren();      // stops playback when leaving
+  if(!v) return;
+  $("player").classList.toggle("vertical", !!v.vertical);
+  $("player").append(embed(v));
+  $("title").textContent = v.title;
+  $("about").textContent = v.about;
+}
+$("back").onclick = () => location.hash = "";
+addEventListener("hashchange", route);
+addEventListener("keydown", e => { if(e.key === "Escape") location.hash = ""; });
+route();
+</script>
+</body>
+</html>
